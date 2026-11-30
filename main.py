@@ -4,6 +4,7 @@ import threading
 import tkinter as tk
 import math
 from answer_manager import AnswerManager
+from history_view import HistoryView
 
 from answers import pick_answer
 from tts import speak
@@ -125,7 +126,8 @@ class ConchApp:
                  font=(FONT, 12), fg="#6a5a8a", bg=BG).pack(pady=10)
         tk.Button(frame, text="답변 관리", font=(FONT, 11),
                   command=lambda: AnswerManager(self.root)).pack()
-
+        tk.Button(frame, text="질문 기록", font=(FONT, 11),
+                  command=lambda: HistoryView(self.root)).pack(pady=5)
         return frame
         return frame
 
