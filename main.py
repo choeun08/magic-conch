@@ -11,7 +11,7 @@ from answers import pick_answer
 from tts import speak
 
 # ---------------- 화면 설정 ----------------
-WIDTH, HEIGHT = 420, 600
+WIDTH, HEIGHT = 420, 640
 BG = "#f6f1fb"
 SHELL = "#b39ddb"
 SHELL_LIGHT = "#e3d7f7"
@@ -87,14 +87,14 @@ def rotate(canvas, tag, angle):
             new += [CONCH_X + dx * c + dy * s, 250 - dx * s + dy * c]
         canvas.coords(item, *new)
 
-def nice_button(parent, text, command):
-    """보라색 앱 스타일 버튼. 마우스를 올리면 색이 진해진다."""
+def nice_button(parent, text, command, color="#7e57c2", hover="#5e35b1"):
+    """동글납작 버튼. 색을 고를 수 있고, 마우스를 올리면 진해진다."""
     btn = tk.Button(parent, text=text, command=command,
-                    font=(FONT, 11, "bold"), fg="white", bg="#7e57c2",
-                    activebackground="#5e35b1", activeforeground="white",
+                    font=(FONT, 11, "bold"), fg="white", bg=color,
+                    activebackground=hover, activeforeground="white",
                     relief="flat", bd=0, padx=14, pady=6, cursor="hand2")
-    btn.bind("<Enter>", lambda e: btn.config(bg="#5e35b1"))
-    btn.bind("<Leave>", lambda e: btn.config(bg="#7e57c2"))
+    btn.bind("<Enter>", lambda e: btn.config(bg=hover))
+    btn.bind("<Leave>", lambda e: btn.config(bg=color))
     return btn
 
 class ConchApp:
@@ -119,8 +119,10 @@ class ConchApp:
     def build_start_screen(self):
         frame = tk.Frame(self.root, bg=BG)
 
-        tk.Label(frame, text="마법의 소라고동",
-                 font=(FONT, 22, "bold"), bg=BG).pack(pady=(24, 0))
+        tk.Label(frame, text="🐚 마법의 소라고동",
+                 font=(FONT, 22, "bold"), fg="#4a2c7a", bg=BG).pack(pady=(24, 0))
+        tk.Label(frame, text="무엇이든 물어보세요",
+                 font=(FONT, 11), fg="#9575cd", bg=BG).pack()
 
         canvas = tk.Canvas(frame, width=WIDTH, height=290,
                            bg=BG, highlightthickness=0, cursor="hand2")
@@ -132,7 +134,7 @@ class ConchApp:
         canvas.tag_bind("conch", "<Button-1>",
                         lambda e: self.go_question())
 
-        tk.Label(frame, text="소라고동을 눌러서 시작해 봐",
+        tk.Label(frame, text="✨ 소라고동을 눌러서 시작해 봐 ✨",
                  font=(FONT, 12), fg="#6a5a8a", bg=BG).pack(pady=10)
         row = tk.Frame(frame, bg=BG)
         row.pack(pady=5)
@@ -147,8 +149,8 @@ class ConchApp:
     def build_question_screen(self):
         frame = tk.Frame(self.root, bg=BG)
 
-        tk.Label(frame, text="마법의 소라고동",
-                 font=(FONT, 22, "bold"), bg=BG).pack(pady=(24, 0))
+        tk.Label(frame, text="🐚 마법의 소라고동",
+                 font=(FONT, 22, "bold"), fg="#4a2c7a", bg=BG).pack(pady=(24, 0))
 
         self.canvas = tk.Canvas(frame, width=WIDTH, height=420,
                                 bg=BG, highlightthickness=0)
@@ -183,11 +185,14 @@ class ConchApp:
         row = tk.Frame(frame, bg=BG)
         row.pack(pady=5)
 
-        tk.Label(row, text="질문:", font=(FONT, 12),
+        tk.Label(row, text="Q.", font=(FONT, 14),
                  bg=BG).pack(side="left")
 
-        self.entry = tk.Entry(row, width=28, font=(FONT, 12))
-        self.entry.pack(side="left", padx=5)
+        self.entry = tk.Entry(row, width=26, font=(FONT, 12), relief="flat",
+                              highlightthickness=2,
+                              highlightbackground="#d1c4e9",
+                              highlightcolor="#9575cd")
+        self.entry.pack(side="left", padx=5, ipady=4)
 
         self.entry.bind("<Return>", lambda e: self.pull())
 
@@ -200,6 +205,9 @@ class ConchApp:
         )
 
         self.message.pack(pady=8)
+
+        nice_button(frame, "← 처음으로", lambda: self.show(self.start_frame),
+                    "#b39ddb", "#9575cd").pack()
 
         return frame
 
@@ -312,40 +320,29 @@ class ConchApp:
         x = self.root.winfo_rootx() + 40
         y = self.root.winfo_rooty() + 150
 
-        popup.geometry(f"340x250+{x}+{y}")
+        popup.geometry(f"340x290+{x}+{y}")
 
-        tk.Label(
-            popup,
-            text="소라고동의 대답",
-            font=(FONT, 11),
-            fg="#6a5a8a",
-            bg=BG
-        ).pack(pady=(20, 5))
+        card = tk.Frame(popup, bg="white",
+                        highlightthickness=2, highlightbackground="#b297e6")
+        card.pack(fill="both", expand=True, padx=14, pady=14)
 
-        self.answer_label = tk.Label(
-            popup,
-            text=self.answer,
-            font=(FONT, 20, "bold"),
-            bg=BG,
-            wraplength=300
-        )
+        tk.Label(card, text="🐚 소라고동이 말하길...",
+                 font=(FONT, 10), fg="#492c7b", bg="white").pack(pady=(14, 0))
 
-        self.answer_label.pack(pady=10)
+        self.answer_label = tk.Label(card, text=self.answer,
+                                     font=(FONT, 20, "bold"), fg="#4a2c7a",
+                                     bg="white", wraplength=280)
+        self.answer_label.pack(expand=True)
 
-        row = tk.Frame(popup, bg=BG)
-        row.pack(pady=5)
-        tk.Button(row, text="👍 좋아", font=(FONT, 10), width=8,
-                  command=lambda: self.feedback(True)).pack(side="left", padx=5)
-        tk.Button(row, text="👎 별로", font=(FONT, 10), width=8,
-                  command=lambda: self.feedback(False)).pack(side="left", padx=5)
-        tk.Button(
-            popup,
-            text="다시하기",
-            font=(FONT, 11),
-            width=10,
-            command=self.close_answer
-        ).pack(pady=10)
+        row = tk.Frame(card, bg="white")
+        row.pack(pady=(0, 6))
+        nice_button(row, "👍 좋아요", lambda: self.feedback(True),
+                    "#f48fb1", "#ec407a").pack(side="left", padx=5)
+        nice_button(row, "👎 별로예요", lambda: self.feedback(False),
+                    "#90caf9", "#42a5f5").pack(side="left", padx=5)
 
+        nice_button(card, "다시하기", self.close_answer).pack(pady=(0, 14))
+          
         popup.protocol("WM_DELETE_WINDOW", self.close_answer)
 
         popup.grab_set()
