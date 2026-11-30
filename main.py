@@ -278,6 +278,8 @@ class ConchApp:
         popup.grab_set()
         self.popup = popup
 
+        # 팝업을 먼저 화면에 그린 뒤, 미리 준비된 엔진이 바로 읽는다
+        popup.update()
         speak(answer)
 
     # ---------------- 다시하기 ----------------
