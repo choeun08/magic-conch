@@ -1,8 +1,9 @@
 
-from history import add_record
-import threading
+from history import add_record, set_feedback
+from answers import pick_answer, give_feedback
 import tkinter as tk
 import math
+import threading
 from answer_manager import AnswerManager
 from history_view import HistoryView
 
@@ -301,7 +302,7 @@ class ConchApp:
         x = self.root.winfo_rootx() + 40
         y = self.root.winfo_rooty() + 150
 
-        popup.geometry(f"340x200+{x}+{y}")
+        popup.geometry(f"340x250+{x}+{y}")
 
         tk.Label(
             popup,
@@ -321,6 +322,12 @@ class ConchApp:
 
         self.answer_label.pack(pady=10)
 
+        row = tk.Frame(popup, bg=BG)
+        row.pack(pady=5)
+        tk.Button(row, text="👍 좋아", font=(FONT, 10), width=8,
+                  command=lambda: self.feedback(True)).pack(side="left", padx=5)
+        tk.Button(row, text="👎 별로", font=(FONT, 10), width=8,
+                  command=lambda: self.feedback(False)).pack(side="left", padx=5)
         tk.Button(
             popup,
             text="다시하기",
@@ -337,6 +344,11 @@ class ConchApp:
 
     # ---------------- 다시하기 ----------------
 
+    def feedback(self, good):
+        """👍/👎를 저장하고 팝업을 닫는다."""
+        give_feedback(self.answer, good)
+        set_feedback("good" if good else "bad")
+        self.close_answer()
     def close_answer(self):
         if self.popup is not None:
             self.popup.grab_release()
