@@ -2,6 +2,7 @@
 from history import add_record
 import threading
 import tkinter as tk
+import math
 from answer_manager import AnswerManager
 
 from answers import pick_answer
@@ -70,6 +71,19 @@ def draw_conch(canvas, cx, tag):
 
     canvas.create_polygon(shift(APERTURE_DEEP, cx), smooth=True,
                           fill=INSIDE_DEEP, outline="", tags=tag)
+
+def rotate(canvas, tag, angle):
+    """그림을 소라고동 아래 끝을 중심으로 angle도만큼 돌린다. (+면 왼쪽으로 기울어짐)"""
+    rad = math.radians(angle)
+    c, s = math.cos(rad), math.sin(rad)
+    for item in canvas.find_withtag(tag):
+        pts = canvas.coords(item)
+        new = []
+        for i in range(0, len(pts), 2):
+            dx = pts[i] - CONCH_X
+            dy = pts[i + 1] - 250
+            new += [CONCH_X + dx * c + dy * s, 250 - dx * s + dy * c]
+        canvas.coords(item, *new)
 
 
 class ConchApp:
@@ -227,7 +241,7 @@ class ConchApp:
             progress = (STEPS * 2 - step) / STEPS
 
         else:
-            self.start_voice()
+            self.shake()
             return
 
         self.set_string_length(
@@ -246,6 +260,18 @@ class ConchApp:
         speak(self.answer, self.voice_started)
         self.wait_voice(0)
 
+    def shake(self, count=0, now=0):
+        """꼭대기가 12시 ↔ 11시로 왔다 갔다 흔들린다."""
+        path = [10, 20, 30, 20, 10, 0] * 3
+        if count >= len(path):
+            self.start_voice()
+            return
+        target = path[count]
+        rotate(self.canvas, "conch", target - now)
+        self.root.after(40, self.shake, count + 1, target)
+
+
+
     def wait_voice(self, waited_ms):
         """목소리가 시작됐는지 0.02초마다 확인한다. (최대 1.5초 기다림)"""
         if self.voice_started.is_set() or waited_ms >= 1500:
@@ -256,6 +282,7 @@ class ConchApp:
     # ---------------- 답변 팝업 ----------------
 
     def show_answer(self):
+        self.shake()
         popup = tk.Toplevel(self.root)
 
         popup.title("소라고동의 대답")
