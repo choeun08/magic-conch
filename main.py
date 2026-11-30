@@ -1,6 +1,7 @@
 
 import threading
 import tkinter as tk
+from answer_manager import AnswerManager
 
 from answers import pick_answer
 from tts import speak
@@ -107,7 +108,10 @@ class ConchApp:
 
         tk.Label(frame, text="소라고동을 눌러서 시작해 봐",
                  font=(FONT, 12), fg="#6a5a8a", bg=BG).pack(pady=10)
+        tk.Button(frame, text="답변 관리", font=(FONT, 11),
+                  command=lambda: AnswerManager(self.root)).pack()
 
+        return frame
         return frame
 
     # ---------------- 질문 화면 ----------------
