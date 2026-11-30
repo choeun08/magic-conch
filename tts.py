@@ -4,6 +4,13 @@ import threading
 import pyttsx3
 
 _queue = queue.Queue()  # 읽을 답변을 넣어 두는 줄
+_current = {"started": None}  # 지금 읽는 답변의 "말하기 시작" 신호
+
+
+def _on_start(name):
+    """엔진이 실제로 말하기 시작하면 신호를 켠다."""
+    if _current["started"] is not None:
+        _current["started"].set()
 
 
 def _worker():
@@ -17,6 +24,7 @@ def _worker():
     engine = pyttsx3.init()
     engine.setProperty("rate", 185)
     engine.setProperty("volume", 1.0)
+    engine.connect("started-utterance", _on_start)
 
     for voice in engine.getProperty("voices"):
         voice_info = (voice.name + " " + voice.id).lower()
@@ -25,7 +33,8 @@ def _worker():
             break
 
     while True:
-        text = _queue.get()
+        text, started = _queue.get()
+        _current["started"] = started
         engine.say(text)
         engine.runAndWait()
 
@@ -34,11 +43,11 @@ def _worker():
 threading.Thread(target=_worker, daemon=True).start()
 
 
-def speak(answer):
-    """답변을 읽어 달라고 줄에 넣는다. (기다리지 않고 바로 돌아옴)"""
+def speak(answer, started=None):
+    """답변을 읽어 달라고 줄에 넣는다. 말하기 시작하면 started 신호가 켜진다."""
     while not _queue.empty():  # 아직 못 읽은 예전 답변은 버리고 최신 답변만
         try:
             _queue.get_nowait()
         except queue.Empty:
             break
-    _queue.put(answer)
+    _queue.put((answer, started))

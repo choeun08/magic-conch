@@ -7,3 +7,5 @@ dist/
 *.spec
 .vscode/
 data/
+*.zip
+Claude outputs/
