@@ -119,3 +119,14 @@ def delete_answer(text):
     answers = [a for a in answers if a["text"] != text]
     save_json(FILE, answers)
     return True
+
+def give_feedback(text, good):
+    """👍면 그 답의 무게를 올리고, 👎면 내린다. (0.2 ~ 5.0 사이)"""
+    answers = load_answers()
+    for a in answers:
+        if a["text"] == text:
+            if good:
+                a["weight"] = min(a["weight"] * 1.5, 5.0)
+            else:
+                a["weight"] = max(a["weight"] * 0.5, 0.2)
+    save_json(FILE, answers)

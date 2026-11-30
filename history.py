@@ -20,3 +20,10 @@ def add_record(question, answer):
         "feedback": None,   # 6단계에서 👍/👎를 여기에 저장할 예정
     })
     save_json(FILE, history)
+
+def set_feedback(feedback):
+    """가장 최근 기록에 👍/👎 결과를 적는다."""
+    history = load_history()
+    if history:
+        history[-1]["feedback"] = feedback
+        save_json(FILE, history)
