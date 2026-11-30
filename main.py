@@ -280,9 +280,15 @@ class ConchApp:
         self.root.after(20, self.wait_voice, waited_ms + 20)
 
     # ---------------- 답변 팝업 ----------------
+    def pop(self, i=0):
+        """답 글자가 작게 시작해서 커지며 나타난다."""
+        sizes = [6, 10, 14, 18, 22, 24, 22, 21, 20]
+        if self.popup is None or i >= len(sizes):
+            return
+        self.answer_label.config(font=(FONT, sizes[i], "bold"))
+        self.root.after(30, self.pop, i + 1)
 
     def show_answer(self):
-        self.shake()
         popup = tk.Toplevel(self.root)
 
         popup.title("소라고동의 대답")
@@ -325,6 +331,7 @@ class ConchApp:
 
         popup.grab_set()
         self.popup = popup
+        self.pop()
 
     # ---------------- 다시하기 ----------------
 
