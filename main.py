@@ -1,4 +1,5 @@
 
+from history import add_record
 import threading
 import tkinter as tk
 
@@ -236,6 +237,7 @@ class ConchApp:
     def start_voice(self):
         """답을 고르고 목소리부터 시작시킨다. 말하기 시작하면 팝업을 띄운다."""
         self.answer = pick_answer()
+        add_record(self.entry.get().strip(), self.answer)
         self.voice_started = threading.Event()
         speak(self.answer, self.voice_started)
         self.wait_voice(0)
