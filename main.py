@@ -86,6 +86,15 @@ def rotate(canvas, tag, angle):
             new += [CONCH_X + dx * c + dy * s, 250 - dx * s + dy * c]
         canvas.coords(item, *new)
 
+def nice_button(parent, text, command):
+    """보라색 앱 스타일 버튼. 마우스를 올리면 색이 진해진다."""
+    btn = tk.Button(parent, text=text, command=command,
+                    font=(FONT, 11, "bold"), fg="white", bg="#7e57c2",
+                    activebackground="#5e35b1", activeforeground="white",
+                    relief="flat", bd=0, padx=14, pady=6, cursor="hand2")
+    btn.bind("<Enter>", lambda e: btn.config(bg="#5e35b1"))
+    btn.bind("<Leave>", lambda e: btn.config(bg="#7e57c2"))
+    return btn
 
 class ConchApp:
 
@@ -124,13 +133,14 @@ class ConchApp:
 
         tk.Label(frame, text="소라고동을 눌러서 시작해 봐",
                  font=(FONT, 12), fg="#6a5a8a", bg=BG).pack(pady=10)
-        tk.Button(frame, text="답변 관리", font=(FONT, 11),
-                  command=lambda: AnswerManager(self.root)).pack()
-        tk.Button(frame, text="질문 기록", font=(FONT, 11),
-                  command=lambda: HistoryView(self.root)).pack(pady=5)
-        return frame
-        return frame
+        row = tk.Frame(frame, bg=BG)
+        row.pack(pady=5)
+        nice_button(row, "답변 관리",
+                    lambda: AnswerManager(self.root)).pack(side="left", padx=6)
+        nice_button(row, "질문 기록",
+                    lambda: HistoryView(self.root)).pack(side="left", padx=6)
 
+        return frame
     # ---------------- 질문 화면 ----------------
 
     def build_question_screen(self):
